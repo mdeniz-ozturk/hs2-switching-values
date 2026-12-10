@@ -1,2 +1,32 @@
-# hs2-switching-values
-What-if and switching value analysis for the HS2 Phase 1 finish-or-stop decision (CEG8732, Newcastle University)
+# HS2 switching values
+
+This model asks how much further construction costs could rise before the benefits of finishing HS2 Phase 1 no longer outweigh the cost of stopping, and compares those switching limits with historical real increases in materials, labour, and the total estimate; the total-estimate verdict uses the conservative lower end of its historical range.
+
+| Name | Value | Source | Type |
+|---|---:|---|---|
+| `cost_to_finish_A` | 46.8 GBP bn | NAO (2026) High Speed Two reset | source |
+| `cost_to_finish_B` | 61.7 GBP bn | NAO (2026) High Speed Two reset | source |
+| `cost_to_stop` | 33.0 GBP bn | HS2 Ltd (2026) HS2 cancellation cost advice | teammate placeholder (Prasad) |
+| `bcr` | 1.5 | NAO (2026) Figure 6 | assumption (worst case) |
+| `benefit_change` | 0.0 fraction | Teammate placeholder (Divya) | teammate placeholder (Divya) |
+| `share_materials` | 0.40 | ONS (2021) infrastructure weights 40.4 | assumption (upper bound) |
+| `share_labour` | 0.475 | ONS (2021) infrastructure weights 47.5 | assumption (upper bound) |
+| `materials_nominal_growth_2019_2025` | 0.39 fraction | BCIS via Specification Online (Feb 2026) | source (secondary, to verify) |
+| `labour_nominal_growth_2025` | 0.064 fraction | Turner & Townsend via Construction Management (Apr 2026) | source (secondary) |
+| `cpi_2019` | 107.8 index points | ONS CPI D7BT | source |
+| `cpi_2024` | 133.9 index points | ONS CPI D7BT | source |
+| `cpi_2025` | 138.4 index points | ONS CPI D7BT | source |
+| `estimate_2020_low` | 35 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
+| `estimate_2020_high` | 45 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
+| `estimate_2026_low` | 70.9 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
+| `estimate_2026_high` | 82.2 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
+
+## How to run
+
+```bash
+python hs2_model.py
+```
+
+The script writes `assumptions.csv`, `results.csv`, and `chart.png` in the current directory. It requires pandas and matplotlib.
+
+AI use: Code drafted with GitHub Copilot from our specification; all outputs checked by hand against our own calculations.

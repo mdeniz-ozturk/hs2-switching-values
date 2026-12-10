@@ -309,8 +309,20 @@ def main():
         cases,
     )
     print("\nCost growth drivers")
-    print(drivers.to_string(index=False))
-    drivers.to_csv("drivers.csv", index=False)
+    ratio_columns = [
+        "Share of non-inflation causes",
+        "Equivalent real growth low",
+        "Equivalent real growth high",
+        "Limit case A",
+        "Limit case B",
+    ]
+    formatted_drivers = drivers.copy()
+    for column in ratio_columns:
+        formatted_drivers[column] = formatted_drivers[column].map(
+            lambda value: f"{value:.1%}"
+        )
+    print(formatted_drivers.to_string(index=False))
+    formatted_drivers.to_csv("drivers.csv", index=False)
 
     make_chart(cases, historical)
     make_sweep(cases["A"], inputs)
@@ -563,14 +575,15 @@ def make_sweep(case, inputs):
             linewidth=1.8,
         )
         axis.text(
-            increase,
+            increase + 0.006,
             0.02,
             f"{increase:.0%}",
             transform=axis.get_xaxis_transform(),
-            ha="center",
+            ha="left",
             va="bottom",
             fontsize=12,
             color=crossing_colors[driver],
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0},
         )
     axis.set_xlim(0, 0.60)
     axis.set_ylim(bottom=0)
@@ -696,8 +709,9 @@ def make_whatif_chart(whatif):
             label=f"Case {case}",
         )
         for position, value in zip(positions, values):
+            label_x = 1.025 if value < 1.0 else value + 0.025
             axis.text(
-                value + 0.025,
+                label_x,
                 position,
                 f"{value:.2f}",
                 va="center",

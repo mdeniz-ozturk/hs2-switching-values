@@ -1091,11 +1091,6 @@ def make_whatif_main_chart(whatif):
     axis.invert_yaxis()
     axis.set_xlim(0, x_max)
     axis.set_xlabel("Benefit-cost ratio (BCR)", fontsize=14, color=DARK)
-    fig.suptitle(
-        "What flips the decision? (worst case: cost to finish £46.8bn)",
-        color=DARK,
-        y=0.98,
-    )
     axis.tick_params(axis="both", labelsize=13, colors=DARK)
     axis.grid(axis="x", color="#D9DEE5", linewidth=0.8, zorder=1)
     axis.set_axisbelow(True)

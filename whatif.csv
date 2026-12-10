@@ -1,9 +1,9 @@
 Scenario,BCR case A,Decision case A,BCR case B,Decision case B
-Base case,1.5,finish is better,1.5,finish is better
-Materials repeat 2019-2025,1.348741016867341,finish is better,1.400438131337372,finish is better
-Labour repeats 2025 for one year,1.4321627275672928,finish is better,1.4562724500084192,finish is better
-Benefits fall 15%,1.275,finish is better,1.275,finish is better
-Benefits fall 15% and materials repeat,1.14642986433724,finish is better,1.190372411636766,finish is better
-Severe geopolitical shock,0.9566061278247605,stop is better,1.10286347421208,finish is better
-Total estimate +15%,0.9942363112391932,stop is better,1.1342379133184035,finish is better
-2020-2026 estimate jump repeats,0.39437585733882025,stop is better,0.5401144214523494,stop is better
+Base case,1.50,finish is better,1.50,finish is better
+Materials repeat 2019-2025,1.35,finish is better,1.40,finish is better
+Labour repeats 2025 for one year,1.43,finish is better,1.46,finish is better
+Benefits fall 15%,1.27,finish is better,1.27,finish is better
+Benefits fall 15% and materials repeat,1.15,finish is better,1.19,finish is better
+Severe geopolitical shock,0.96,stop is better,1.10,finish is better
+Total estimate +15%,0.99,stop is better,1.13,finish is better
+2020-2026 estimate jump repeats,0.39,stop is better,0.54,stop is better

@@ -13,7 +13,12 @@ severe_labour_real,0.1,fraction,"our hypothetical scenario, following tutor feed
 cpi_2019,107.8,index points,ONS CPI D7BT,source
 cpi_2024,133.9,index points,ONS CPI D7BT,source
 cpi_2025,138.4,index points,ONS CPI D7BT,source
-estimate_2020_low,35.0,"GBP bn, 2019 prices",NAO (2026) para 2.4,source
-estimate_2020_high,45.0,"GBP bn, 2019 prices",NAO (2026) para 2.4,source
+estimate_2020_low,35,"GBP bn, 2019 prices",NAO (2026) para 2.4,source
+estimate_2020_high,45,"GBP bn, 2019 prices",NAO (2026) para 2.4,source
 estimate_2026_low,70.9,"GBP bn, 2019 prices",NAO (2026) para 2.4,source
 estimate_2026_high,82.2,"GBP bn, 2019 prices",NAO (2026) para 2.4,source
+driver_underestimation,0.32,share,NAO (2026) Figure 4,"source (HS2 Ltd analysis, not audited, evidence grade D)"
+driver_inefficient_delivery,0.23,share,NAO (2026) Figure 4,"source (HS2 Ltd analysis, not audited, evidence grade D)"
+driver_scope_change,0.11,share,NAO (2026) Figure 4,"source (HS2 Ltd analysis, not audited, evidence grade D)"
+driver_inflation,0.34,share,NAO (2026) Figure 4,"source (HS2 Ltd analysis, not audited, evidence grade D)"
+note,We apply the non-inflation shares to the real (2019 prices) estimate growth.,method note,our approximation,assumption

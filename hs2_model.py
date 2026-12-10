@@ -323,21 +323,26 @@ def make_chart(cases, historical):
     historical_midpoints = [
         (low + high) * 50 for low, high in historical_values
     ]
-    historical_errors = [
-        [(high - low) * 50 for low, high in historical_values],
-        [(high - low) * 50 for low, high in historical_values],
-    ]
     historical_positions = [
         position + offsets[2] for position in y_positions
     ]
     axis.barh(
-        historical_positions,
-        historical_midpoints,
-        xerr=historical_errors,
+        historical_positions[:2],
+        historical_midpoints[:2],
+        height=bar_height,
+        color=RED,
+        label="Historical real increase",
+    )
+    total_low, total_high = historical_values[2]
+    total_error = (total_high - total_low) * 50
+    axis.barh(
+        [historical_positions[2]],
+        [historical_midpoints[2]],
+        xerr=[[total_error], [total_error]],
         height=bar_height,
         color=RED,
         capsize=4,
-        label="Historical real increase",
+        label="_nolegend_",
     )
     for position, (low, high) in zip(historical_positions, historical_values):
         label = f"{low:.0%}-{high:.0%}" if low != high else f"{low:.1%}"

@@ -1,4 +1,4 @@
 Driver,Share of non-inflation causes,Equivalent real growth low,Equivalent real growth high,Limit case A,Limit case B,Verdict
-Underestimation,0.48484848484848486,0.40080808080808084,0.4973160173160174,0.1474358974358974,0.23257698541329025,above both limits
-Inefficient delivery,0.3484848484848485,0.2880808080808081,0.3574458874458875,0.1474358974358974,0.23257698541329025,above both limits
-Scope change,0.16666666666666666,0.13777777777777778,0.17095238095238097,0.1474358974358974,0.23257698541329025,around case A limit
+Underestimation,48.5%,40.1%,49.7%,14.7%,23.3%,above both limits
+Inefficient delivery,34.8%,28.8%,35.7%,14.7%,23.3%,above both limits
+Scope change,16.7%,13.8%,17.1%,14.7%,23.3%,around case A limit

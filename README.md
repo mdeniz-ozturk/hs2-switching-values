@@ -29,6 +29,16 @@ This model asks how much further construction costs could rise before the benefi
 | `driver_inflation` | 0.34 share | NAO (2026) Figure 4 | source (HS2 Ltd analysis, not audited, evidence grade D) |
 | `note` | Apply non-inflation shares to real (2019 prices) estimate growth | our approximation | assumption |
 
+## Method assumptions and limitations
+
+- Benefits are back-calculated: benefits = BCR x (cost to finish - cost to stop), using the low-end BCR of 1.5 (worst case). NAO gives the ratio, not the £ value.
+- Worst case: the low-end BCR (1.5) and low-end cost to stop (£33bn) are used for both cost-to-finish cases (£46.8bn and £61.7bn).
+- A price rise affects only its own share of the cost to finish: new cost = cost to finish x (1 + share x rise). ONS shares are used as upper bounds because they cover construction inputs only.
+- Only rises above general inflation matter, because costs and the BCR are in real terms. Nominal price data are deflated with ONS CPI (the Green Book prefers the GDP deflator; the two are close over this period).
+- Price rises are applied to the cost to finish only; the cost to stop is held fixed (worst case). The only scenario that changes the cost to stop is "Cost to stop without optimism bias".
+- Scenarios are either repeats of past periods (materials 2019-2025, labour 2025, estimate growth 2020-2026, using its lower end) or our own choices (hypothetical crisis, estimate +15%, benefits -15%, the last supported by NAO (2026) Figure 6). Scenarios are plausible, not predictions.
+- Limitations: the model is deterministic (one value per input) and does not spread costs over time or discount them; labour data cover one year only and come from a secondary source; the materials figure is from a secondary source and should be checked against DBT tables; NAO Figure 4 shares are an unaudited HS2 Ltd analysis.
+
 ## How to run
 
 ```bash

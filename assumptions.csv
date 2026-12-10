@@ -2,6 +2,7 @@ name,value,unit,source,type
 cost_to_finish_A,46.8,"GBP bn, 2025 prices, excluding future inflation",NAO (2026) High Speed Two reset,source
 cost_to_finish_B,61.7,"GBP bn, 2025 prices, excluding future inflation",NAO (2026) High Speed Two reset,source
 cost_to_stop,33.0,"GBP bn, low end of 33-58",HS2 Ltd (2026) HS2 cancellation cost advice,teammate placeholder (Prasad)
+optimism_bias_cost_to_stop,0.66,fraction,HS2 Ltd (2026) HS2 cancellation cost advice,source
 bcr,1.5,"ratio, low end of 1.5-6.4",NAO (2026) Figure 6,assumption (worst case)
 benefit_change,0.0,"fraction, e.g. -0.15",Teammate placeholder (Divya),teammate placeholder (Divya)
 share_materials,0.4,fraction of project cost,ONS (2021) infrastructure weights 40.4,assumption (upper bound)

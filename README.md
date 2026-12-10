@@ -7,9 +7,10 @@ This model asks how much further construction costs could rise before the benefi
 | `cost_to_finish_A` | 46.8 GBP bn | NAO (2026) High Speed Two reset | source |
 | `cost_to_finish_B` | 61.7 GBP bn | NAO (2026) High Speed Two reset | source |
 | `cost_to_stop` | 33.0 GBP bn | HS2 Ltd (2026) HS2 cancellation cost advice | teammate placeholder (Prasad) |
+| `optimism_bias_cost_to_stop` | 0.66 fraction | HS2 Ltd (2026) HS2 cancellation cost advice | source |
 | `bcr` | 1.5 | NAO (2026) Figure 6 | assumption (worst case) |
 | `benefit_change` | 0.0 fraction | Teammate placeholder (Divya) | teammate placeholder (Divya) |
-| `share_materials` | 0.40 | ONS (2021) infrastructure weights 40.4 | assumption (upper bound) |
+| `share_materials` | 0.40 | ONS (2021) infrastructure weights 40.4 | assumption (upper bound; Hillebrandt (1984) gives about 35% for new civil works as a cross-check) |
 | `share_labour` | 0.475 | ONS (2021) infrastructure weights 47.5 | assumption (upper bound) |
 | `materials_nominal_growth_2019_2025` | 0.39 fraction | BCIS via Specification Online (Feb 2026) | source (secondary, to verify) |
 | `labour_nominal_growth_2025` | 0.064 fraction | Turner & Townsend via Construction Management (Apr 2026) | source (secondary) |
@@ -34,11 +35,13 @@ This model asks how much further construction costs could rise before the benefi
 python hs2_model.py
 ```
 
-The script writes `assumptions.csv`, `results.csv`, `whatif.csv`, `thresholds.csv`, and `drivers.csv`, plus the slide-ready charts `chart.png`, `sweep.png`, `whatif.png`, and `drivers.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. It requires pandas and matplotlib.
+The script writes `assumptions.csv`, `results.csv`, `whatif.csv`, `thresholds.csv`, and `drivers.csv`, plus the slide-ready charts `chart.png`, `sweep.png`, `whatif.png`, `drivers.png`, and `thresholds.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. Its new "Cost to stop without optimism bias" scenario divides the stop cost by 1.66 while leaving benefits and finish costs unchanged; this is our A4 assumption, and gives BCRs of about 0.77 (case A) and 1.03 (case B). It requires pandas and matplotlib.
 
 ## Monitoring rule
 
 The thresholds use case A and assume benefits fall by 15%, while leaving the base-case benefit input unchanged. The red threshold is the resulting switching value: the total-estimate percentage margin, or that margin divided by the materials or labour share for component-specific increases. Amber is half the red threshold. Continue below amber; at amber, re-test the BCR and prepare options such as a pause or smaller scope; at red, reopen the finish-or-stop decision.
+
+`thresholds.png` shows these amber and red limits as traffic-light zones for the total estimate, materials above inflation, and labour above inflation.
 
 ## Cost growth drivers
 

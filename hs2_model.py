@@ -31,6 +31,13 @@ INPUTS = [
         "type": "teammate placeholder (Prasad)",
     },
     {
+        "name": "optimism_bias_cost_to_stop",
+        "value": 0.66,
+        "unit": "fraction",
+        "source": "HS2 Ltd (2026) HS2 cancellation cost advice",
+        "type": "source",
+    },
+    {
         "name": "bcr",
         "value": 1.5,
         "unit": "ratio, low end of 1.5-6.4",
@@ -328,6 +335,7 @@ def main():
     make_sweep(cases["A"], inputs)
     make_whatif_chart(whatif)
     make_driver_chart(drivers, cases)
+    make_thresholds_chart(thresholds)
 
 
 def make_chart(cases, historical):
@@ -462,9 +470,29 @@ def make_whatif_table(
             inputs["severe_labour_real"],
             0.0,
             1.0,
+            1.0,
         ),
-        ("Total estimate +15%", 0.0, 0.0, 0.15, 1.0),
-        ("2020-2026 estimate jump repeats", 0.0, 0.0, estimate_growth, 1.0),
+        (
+            "Cost to stop without optimism bias",
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1 / (1 + inputs["optimism_bias_cost_to_stop"]),
+        ),
+        ("Total estimate +15%", 0.0, 0.0, 0.15, 1.0, 1.0),
+        (
+            "2020-2026 estimate jump repeats",
+            0.0,
+            0.0,
+            estimate_growth,
+            1.0,
+            1.0,
+        ),
+    ]
+    scenarios = [
+        scenario + (1.0,) if len(scenario) == 5 else scenario
+        for scenario in scenarios
     ]
 
     rows = []
@@ -474,6 +502,7 @@ def make_whatif_table(
         labour_increase,
         total_increase,
         benefit_factor,
+        cost_to_stop_factor,
     ) in scenarios:
         row = {"Scenario": name}
         for case in ("A", "B"):
@@ -484,7 +513,10 @@ def make_whatif_table(
                 + total_increase
             )
             benefits = cases[case]["benefits"] * benefit_factor
-            denominator = cost - inputs["cost_to_stop"]
+            scenario_cost_to_stop = (
+                inputs["cost_to_stop"] * cost_to_stop_factor
+            )
+            denominator = cost - scenario_cost_to_stop
             new_bcr = benefits / denominator
             row[f"BCR case {case}"] = new_bcr
             row[f"Decision case {case}"] = (
@@ -824,6 +856,129 @@ def make_driver_chart(drivers, cases):
     axis.legend(loc="lower right", frameon=False, fontsize=12)
     add_source_line(fig)
     fig.savefig("drivers.png", dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def make_thresholds_chart(thresholds):
+    indicator_names = {
+        "Total estimate": "Cost to finish estimate",
+        "Materials": "Materials above inflation",
+        "Labour": "Labour above inflation",
+    }
+    threshold_values = {
+        row["Indicator"]: (
+            float(row["Amber threshold"].rstrip("%")) / 100,
+            float(row["Red threshold"].rstrip("%")) / 100,
+        )
+        for row in thresholds.to_dict("records")
+    }
+    bands = [
+        ("Cost to finish estimate", *threshold_values["Total estimate"]),
+        ("Materials above inflation", *threshold_values["Materials"]),
+        ("Labour above inflation", *threshold_values["Labour"]),
+    ]
+    axis_max = 0.25
+    green = TEAL
+    amber = "#FDC82F"
+
+    plt.rcParams.update(
+        {
+            "font.family": ["Arial", "DejaVu Sans"],
+            "font.size": 14,
+            "text.color": DARK,
+            "axes.labelcolor": DARK,
+            "xtick.color": DARK,
+            "ytick.color": DARK,
+        }
+    )
+    fig, axis = plt.subplots(figsize=(12, 6.75), facecolor="white")
+    axis.set_facecolor("white")
+
+    for position, (indicator, amber_threshold, red_threshold) in enumerate(bands):
+        axis.barh(
+            [position],
+            [amber_threshold],
+            left=[0],
+            height=0.58,
+            color=green,
+        )
+        axis.barh(
+            [position],
+            [red_threshold - amber_threshold],
+            left=[amber_threshold],
+            height=0.58,
+            color=amber,
+        )
+        axis.barh(
+            [position],
+            [axis_max - red_threshold],
+            left=[red_threshold],
+            height=0.58,
+            color=RED,
+        )
+        axis.text(
+            amber_threshold,
+            position,
+            f"{amber_threshold:.1%}",
+            ha="center",
+            va="center",
+            fontsize=12,
+            color=DARK,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5},
+        )
+        axis.text(
+            red_threshold,
+            position,
+            f"{red_threshold:.1%}",
+            ha="center",
+            va="center",
+            fontsize=12,
+            color=DARK,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5},
+        )
+
+    top_amber, top_red = bands[0][1:]
+    zone_labels = [
+        (top_amber / 2, "Continue"),
+        ((top_amber + top_red) / 2, "Re-test and prepare\noptions"),
+        ((top_red + axis_max) / 2, "Reopen the decision"),
+    ]
+    for x_position, label in zone_labels:
+        axis.text(
+            x_position,
+            -0.45,
+            label,
+            ha="center",
+            va="bottom",
+            fontsize=12,
+            color=DARK,
+            clip_on=False,
+        )
+
+    axis.set_yticks(range(len(bands)))
+    axis.set_yticklabels([indicator_names.get(name, name) for name, _, _ in bands])
+    axis.invert_yaxis()
+    axis.set_ylim(2.5, -0.85)
+    axis.set_xlim(0, axis_max)
+    axis.xaxis.set_major_formatter(PercentFormatter(xmax=1.0))
+    axis.set_xlabel("Real increase from today (%)", fontsize=14, color=DARK)
+    axis.set_title("Monitoring rule: when to reopen the decision", color=DARK)
+    axis.tick_params(axis="both", labelsize=13, colors=DARK)
+    axis.grid(axis="x", color="#D9DEE5", linewidth=0.8)
+    axis.set_axisbelow(True)
+    style_axis(axis)
+    fig.text(
+        0.01,
+        0.012,
+        "Our calculation. Red = switching value if benefits also fall 15% "
+        "(NAO Fig. 6 suggests they already have). Amber = half.",
+        ha="left",
+        va="bottom",
+        fontsize=10,
+        color=DARK,
+    )
+    fig.tight_layout(rect=(0, 0.075, 1, 0.98))
+    fig.savefig("thresholds.png", dpi=200, facecolor="white")
     plt.close(fig)
 
 

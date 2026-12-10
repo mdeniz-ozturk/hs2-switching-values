@@ -13,6 +13,8 @@ This model asks how much further construction costs could rise before the benefi
 | `share_labour` | 0.475 | ONS (2021) infrastructure weights 47.5 | assumption (upper bound) |
 | `materials_nominal_growth_2019_2025` | 0.39 fraction | BCIS via Specification Online (Feb 2026) | source (secondary, to verify) |
 | `labour_nominal_growth_2025` | 0.064 fraction | Turner & Townsend via Construction Management (Apr 2026) | source (secondary) |
+| `severe_materials_real` | 0.30 fraction | our hypothetical scenario, following tutor feedback | assumption |
+| `severe_labour_real` | 0.10 fraction | our hypothetical scenario, following tutor feedback | assumption |
 | `cpi_2019` | 107.8 index points | ONS CPI D7BT | source |
 | `cpi_2024` | 133.9 index points | ONS CPI D7BT | source |
 | `cpi_2025` | 138.4 index points | ONS CPI D7BT | source |
@@ -27,6 +29,6 @@ This model asks how much further construction costs could rise before the benefi
 python hs2_model.py
 ```
 
-The script writes `assumptions.csv`, `results.csv`, and `chart.png` in the current directory. It requires pandas and matplotlib.
+The script writes `assumptions.csv`, `results.csv`, and `whatif.csv`, plus the slide-ready charts `chart.png` and `sweep.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. It requires pandas and matplotlib.
 
 AI use: Code drafted with GitHub Copilot from our specification; all outputs checked by hand against our own calculations.

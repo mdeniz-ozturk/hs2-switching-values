@@ -135,6 +135,44 @@ INPUTS = [
         "source": "NAO (2026) para 2.4",
         "type": "source",
     },
+    {
+        "name": "driver_underestimation",
+        "value": 0.32,
+        "unit": "share",
+        "source": "NAO (2026) Figure 4",
+        "type": "source (HS2 Ltd analysis, not audited, evidence grade D)",
+    },
+    {
+        "name": "driver_inefficient_delivery",
+        "value": 0.23,
+        "unit": "share",
+        "source": "NAO (2026) Figure 4",
+        "type": "source (HS2 Ltd analysis, not audited, evidence grade D)",
+    },
+    {
+        "name": "driver_scope_change",
+        "value": 0.11,
+        "unit": "share",
+        "source": "NAO (2026) Figure 4",
+        "type": "source (HS2 Ltd analysis, not audited, evidence grade D)",
+    },
+    {
+        "name": "driver_inflation",
+        "value": 0.34,
+        "unit": "share",
+        "source": "NAO (2026) Figure 4",
+        "type": "source (HS2 Ltd analysis, not audited, evidence grade D)",
+    },
+    {
+        "name": "note",
+        "value": (
+            "We apply the non-inflation shares to the real (2019 prices) "
+            "estimate growth."
+        ),
+        "unit": "method note",
+        "source": "our approximation",
+        "type": "assumption",
+    },
 ]
 
 
@@ -199,6 +237,7 @@ def main():
         cases[label] = {
             "cost_to_finish": cost_to_finish,
             "benefits": benefits,
+            "margin_pct": margin_pct,
             "limit_materials": limit_materials,
             "limit_labour": limit_labour,
             "limit_total_estimate": limit_total_estimate,
@@ -251,13 +290,32 @@ def main():
         materials_real,
         labour_real,
         estimate_growth_high,
+    ).round(
+        {"BCR case A": 2, "BCR case B": 2}
     )
     print("\nWhat-if BCR scenarios")
     print(whatif.to_string(index=False))
-    whatif.to_csv("whatif.csv", index=False)
+    whatif.to_csv("whatif.csv", index=False, float_format="%.2f")
+
+    thresholds = make_thresholds(inputs, cases["A"])
+    print("\nMonitoring thresholds (benefits fall 15%)")
+    print(thresholds.to_string(index=False))
+    thresholds.to_csv("thresholds.csv", index=False)
+
+    drivers = make_driver_table(
+        inputs,
+        estimate_growth_low,
+        estimate_growth_high,
+        cases,
+    )
+    print("\nCost growth drivers")
+    print(drivers.to_string(index=False))
+    drivers.to_csv("drivers.csv", index=False)
 
     make_chart(cases, historical)
     make_sweep(cases["A"], inputs)
+    make_whatif_chart(whatif)
+    make_driver_chart(drivers, cases)
 
 
 def make_chart(cases, historical):
@@ -478,6 +536,16 @@ def make_sweep(case, inputs):
         linewidth=2.5,
         label="Total estimate",
     )
+    crossing_points = {
+        "Materials only": case["margin_pct"] / inputs["share_materials"],
+        "Labour only": case["margin_pct"] / inputs["share_labour"],
+        "Total estimate": case["margin_pct"],
+    }
+    crossing_colors = {
+        "Materials only": BLUE,
+        "Labour only": TEAL,
+        "Total estimate": RED,
+    }
     axis.axhline(
         1.0,
         color=DARK,
@@ -485,7 +553,27 @@ def make_sweep(case, inputs):
         linewidth=1.5,
         label="Below this line, stopping is better",
     )
+    for driver, increase in crossing_points.items():
+        axis.vlines(
+            increase,
+            0,
+            1.0,
+            color=crossing_colors[driver],
+            linestyle=":",
+            linewidth=1.8,
+        )
+        axis.text(
+            increase,
+            0.02,
+            f"{increase:.0%}",
+            transform=axis.get_xaxis_transform(),
+            ha="center",
+            va="bottom",
+            fontsize=12,
+            color=crossing_colors[driver],
+        )
     axis.set_xlim(0, 0.60)
+    axis.set_ylim(bottom=0)
     axis.set_xlabel("Real increase (%)", fontsize=14, color=DARK)
     axis.set_ylabel("Benefit-cost ratio (BCR)", fontsize=14, color=DARK)
     axis.set_title(
@@ -501,6 +589,227 @@ def make_sweep(case, inputs):
     axis.legend(loc="upper right", frameon=False, fontsize=12)
     add_source_line(fig)
     fig.savefig("sweep.png", dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def make_thresholds(inputs, base_case):
+    benefit_change = -0.15
+    reduced_benefits = base_case["benefits"] * (1 + benefit_change)
+    max_cost_to_finish = reduced_benefits + inputs["cost_to_stop"]
+    margin_pct = (
+        max_cost_to_finish - base_case["cost_to_finish"]
+    ) / base_case["cost_to_finish"]
+    red_thresholds = {
+        "Total estimate": margin_pct,
+        "Materials": margin_pct / inputs["share_materials"],
+        "Labour": margin_pct / inputs["share_labour"],
+    }
+    action = (
+        "Below amber: Continue; at amber: Re-test BCR and prepare options "
+        "(pause or smaller scope); at red: Reopen the finish-or-stop decision"
+    )
+    return pd.DataFrame(
+        [
+            {
+                "Indicator": indicator,
+                "Amber threshold": f"{threshold / 2:.1%}",
+                "Red threshold": f"{threshold:.1%}",
+                "Action": action,
+            }
+            for indicator, threshold in red_thresholds.items()
+        ]
+    )
+
+
+def make_driver_table(inputs, estimate_growth_low, estimate_growth_high, cases):
+    non_inflation_total = (
+        inputs["driver_underestimation"]
+        + inputs["driver_inefficient_delivery"]
+        + inputs["driver_scope_change"]
+    )
+    drivers = [
+        ("Underestimation", inputs["driver_underestimation"]),
+        ("Inefficient delivery", inputs["driver_inefficient_delivery"]),
+        ("Scope change", inputs["driver_scope_change"]),
+    ]
+    rows = []
+    for name, driver_share in drivers:
+        share_of_real_growth = driver_share / non_inflation_total
+        growth_low = share_of_real_growth * estimate_growth_high
+        growth_high = share_of_real_growth * estimate_growth_low
+        lower = min(growth_low, growth_high)
+        upper = max(growth_low, growth_high)
+        if lower > cases["B"]["limit_total_estimate"]:
+            verdict = "above both limits"
+        elif upper >= cases["A"]["limit_total_estimate"]:
+            verdict = "around case A limit"
+        else:
+            verdict = "below both limits"
+        rows.append(
+            {
+                "Driver": name,
+                "Share of non-inflation causes": share_of_real_growth,
+                "Equivalent real growth low": growth_low,
+                "Equivalent real growth high": growth_high,
+                "Limit case A": cases["A"]["limit_total_estimate"],
+                "Limit case B": cases["B"]["limit_total_estimate"],
+                "Verdict": verdict,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def make_whatif_chart(whatif):
+    plt.rcParams.update(
+        {
+            "font.family": ["Arial", "DejaVu Sans"],
+            "font.size": 14,
+            "text.color": DARK,
+            "axes.labelcolor": DARK,
+            "xtick.color": DARK,
+            "ytick.color": DARK,
+        }
+    )
+    scenarios = whatif["Scenario"].tolist()
+    y_positions = list(range(len(scenarios)))
+    bar_height = 0.34
+    offsets = [-bar_height / 2, bar_height / 2]
+    fig, axis = plt.subplots(
+        figsize=(12, 6.75), facecolor="white", layout="constrained"
+    )
+    axis.set_facecolor("white")
+
+    for case_index, case in enumerate(("A", "B")):
+        values = whatif[f"BCR case {case}"].tolist()
+        positions = [
+            position + offsets[case_index] for position in y_positions
+        ]
+        colors = [
+            RED if value < 1.0 else (NAVY if case == "A" else BLUE)
+            for value in values
+        ]
+        axis.barh(
+            positions,
+            values,
+            height=bar_height,
+            color=colors,
+            label=f"Case {case}",
+        )
+        for position, value in zip(positions, values):
+            axis.text(
+                value + 0.025,
+                position,
+                f"{value:.2f}",
+                va="center",
+                fontsize=12,
+                color=DARK,
+            )
+
+    axis.axvline(
+        1.0,
+        color=DARK,
+        linestyle="--",
+        linewidth=1.5,
+        label="Below 1.0: stopping is better",
+    )
+    axis.set_yticks(y_positions)
+    axis.set_yticklabels(scenarios)
+    axis.invert_yaxis()
+    axis.set_xlabel("Benefit-cost ratio (BCR)", fontsize=14, color=DARK)
+    axis.set_title("What if...? BCR under each scenario", color=DARK)
+    axis.tick_params(axis="both", labelsize=13, colors=DARK)
+    axis.set_xlim(0, max(1.75, max(whatif["BCR case B"]) + 0.2))
+    axis.grid(axis="x", color="#D9DEE5", linewidth=0.8)
+    axis.set_axisbelow(True)
+    style_axis(axis)
+    axis.legend(loc="lower right", frameon=False, fontsize=12)
+    add_source_line(fig)
+    fig.savefig("whatif.png", dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def make_driver_chart(drivers, cases):
+    plt.rcParams.update(
+        {
+            "font.family": ["Arial", "DejaVu Sans"],
+            "font.size": 14,
+            "text.color": DARK,
+            "axes.labelcolor": DARK,
+            "xtick.color": DARK,
+            "ytick.color": DARK,
+        }
+    )
+    names = drivers["Driver"].tolist()
+    lows = [
+        min(low, high)
+        for low, high in zip(
+            drivers["Equivalent real growth low"],
+            drivers["Equivalent real growth high"],
+        )
+    ]
+    highs = [
+        max(low, high)
+        for low, high in zip(
+            drivers["Equivalent real growth low"],
+            drivers["Equivalent real growth high"],
+        )
+    ]
+    midpoints = [(low + high) / 2 for low, high in zip(lows, highs)]
+    errors = [
+        [middle - low for middle, low in zip(midpoints, lows)],
+        [high - middle for high, middle in zip(highs, midpoints)],
+    ]
+    y_positions = list(range(len(names)))
+    fig, axis = plt.subplots(
+        figsize=(12, 6.75), facecolor="white", layout="constrained"
+    )
+    axis.set_facecolor("white")
+    axis.barh(
+        y_positions,
+        midpoints,
+        xerr=errors,
+        height=0.48,
+        color=BLUE,
+        capsize=5,
+        label="Equivalent real growth range",
+    )
+    for position, low, high in zip(y_positions, lows, highs):
+        axis.text(
+            high + 0.01,
+            position,
+            f"{low:.1%}-{high:.1%}",
+            va="center",
+            fontsize=12,
+            color=DARK,
+        )
+
+    for case, color in (("A", NAVY), ("B", BLUE)):
+        limit = cases[case]["limit_total_estimate"]
+        axis.axvline(
+            limit,
+            color=color,
+            linestyle="--",
+            linewidth=1.8,
+            label=f"Case {case} limit ({limit:.1%})",
+        )
+
+    axis.set_yticks(y_positions)
+    axis.set_yticklabels(names)
+    axis.invert_yaxis()
+    axis.set_xlabel("Equivalent real growth (%)", fontsize=14, color=DARK)
+    axis.set_title(
+        "Why did the total nearly double? Non-price causes vs our limits",
+        color=DARK,
+    )
+    axis.xaxis.set_major_formatter(PercentFormatter(xmax=1.0))
+    axis.tick_params(axis="both", labelsize=13, colors=DARK)
+    axis.grid(axis="x", color="#D9DEE5", linewidth=0.8)
+    axis.set_axisbelow(True)
+    axis.set_xlim(left=0, right=max(highs) + 0.15)
+    style_axis(axis)
+    axis.legend(loc="lower right", frameon=False, fontsize=12)
+    add_source_line(fig)
+    fig.savefig("drivers.png", dpi=200, facecolor="white")
     plt.close(fig)
 
 

@@ -22,6 +22,11 @@ This model asks how much further construction costs could rise before the benefi
 | `estimate_2020_high` | 45 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
 | `estimate_2026_low` | 70.9 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
 | `estimate_2026_high` | 82.2 GBP bn, 2019 prices | NAO (2026) para 2.4 | source |
+| `driver_underestimation` | 0.32 share | NAO (2026) Figure 4 | source (HS2 Ltd analysis, not audited, evidence grade D) |
+| `driver_inefficient_delivery` | 0.23 share | NAO (2026) Figure 4 | source (HS2 Ltd analysis, not audited, evidence grade D) |
+| `driver_scope_change` | 0.11 share | NAO (2026) Figure 4 | source (HS2 Ltd analysis, not audited, evidence grade D) |
+| `driver_inflation` | 0.34 share | NAO (2026) Figure 4 | source (HS2 Ltd analysis, not audited, evidence grade D) |
+| `note` | Apply non-inflation shares to real (2019 prices) estimate growth | our approximation | assumption |
 
 ## How to run
 
@@ -29,6 +34,14 @@ This model asks how much further construction costs could rise before the benefi
 python hs2_model.py
 ```
 
-The script writes `assumptions.csv`, `results.csv`, and `whatif.csv`, plus the slide-ready charts `chart.png` and `sweep.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. It requires pandas and matplotlib.
+The script writes `assumptions.csv`, `results.csv`, `whatif.csv`, `thresholds.csv`, and `drivers.csv`, plus the slide-ready charts `chart.png`, `sweep.png`, `whatif.png`, and `drivers.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. It requires pandas and matplotlib.
+
+## Monitoring rule
+
+The thresholds use case A and assume benefits fall by 15%, while leaving the base-case benefit input unchanged. The red threshold is the resulting switching value: the total-estimate percentage margin, or that margin divided by the materials or labour share for component-specific increases. Amber is half the red threshold. Continue below amber; at amber, re-test the BCR and prepare options such as a pause or smaller scope; at red, reopen the finish-or-stop decision.
+
+## Cost growth drivers
+
+NAO Figure 4 attributes estimate growth to underestimation (32%), inefficient delivery (23%), scope change (11%), and inflation (34%); HS2 Ltd's analysis is not audited and has evidence grade D. To compare non-price drivers with real estimate growth, the model divides each non-inflation share by their combined 66% share, then applies that proportion to the high and low real estimate growth figures respectively. These are approximate allocations, not audited causal estimates. The chart compares those ranges with the case A and B total-estimate switching limits.
 
 AI use: Code drafted with GitHub Copilot from our specification; all outputs checked by hand against our own calculations.

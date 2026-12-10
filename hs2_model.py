@@ -4,6 +4,8 @@ import math
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import PercentFormatter
 
 
@@ -336,6 +338,7 @@ def main():
     make_whatif_chart(whatif)
     make_driver_chart(drivers, cases)
     make_thresholds_chart(thresholds)
+    make_whatif_main_chart(whatif)
 
 
 def make_chart(cases, historical):
@@ -979,6 +982,158 @@ def make_thresholds_chart(thresholds):
     )
     fig.tight_layout(rect=(0, 0.075, 1, 0.98))
     fig.savefig("thresholds.png", dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def make_whatif_main_chart(whatif):
+    scenario_labels = {
+        "Base case": "Today",
+        "Labour repeats 2025 for one year": "Labour costs rise again (like 2025)",
+        "Materials repeat 2019-2025": "Material prices rise again (like 2019-25)",
+        "Benefits fall 15%": "Benefits 15% lower",
+        "Benefits fall 15% and materials repeat": "Benefits lower + materials rise",
+        "Total estimate +15%": "Cost estimate +15%",
+        "Severe geopolitical shock": (
+            "Hypothetical crisis (materials +30%, labour +10%)"
+        ),
+        "Cost to stop without optimism bias": (
+            "Cost to stop lower (no optimism bias)"
+        ),
+        "2020-2026 estimate jump repeats": (
+            "Estimate jumps again (like 2020-26)"
+        ),
+    }
+    scenario_colors = {
+        "Base case": NAVY,
+        "Labour repeats 2025 for one year": BLUE,
+        "Materials repeat 2019-2025": BLUE,
+        "Benefits fall 15%": TEAL,
+        "Benefits fall 15% and materials repeat": TEAL,
+        "Severe geopolitical shock": "#FDC82F",
+        "Cost to stop without optimism bias": "#7F8C9A",
+        "Total estimate +15%": RED,
+        "2020-2026 estimate jump repeats": RED,
+    }
+
+    chart_data = whatif.copy()
+    chart_data["Short label"] = chart_data["Scenario"].map(scenario_labels)
+    chart_data = chart_data.sort_values("BCR case A", ascending=False)
+    y_positions = list(range(len(chart_data)))
+
+    plt.rcParams.update(
+        {
+            "font.family": ["Arial", "DejaVu Sans"],
+            "font.size": 14,
+            "text.color": DARK,
+            "axes.labelcolor": DARK,
+            "xtick.color": DARK,
+            "ytick.color": DARK,
+        }
+    )
+    fig, axis = plt.subplots(
+        figsize=(12, 6.75), facecolor="white", layout="constrained"
+    )
+    axis.set_facecolor("white")
+
+    x_max = 1.75
+    axis.axvspan(0, 1.0, color=RED, alpha=0.08, zorder=0)
+    axis.barh(
+        y_positions,
+        chart_data["BCR case A"],
+        height=0.56,
+        color=[scenario_colors[name] for name in chart_data["Scenario"]],
+        zorder=2,
+    )
+    axis.scatter(
+        chart_data["BCR case B"],
+        y_positions,
+        marker="D",
+        s=42,
+        color=DARK,
+        zorder=4,
+    )
+
+    for position, value, case_b_value in zip(
+        y_positions,
+        chart_data["BCR case A"],
+        chart_data["BCR case B"],
+    ):
+        label_color = (
+            DARK
+            if chart_data.iloc[position]["Scenario"] == "Severe geopolitical shock"
+            else "white"
+        )
+        axis.text(
+            value - 0.02,
+            position,
+            f"{value:.2f}",
+            ha="right",
+            va="center",
+            fontsize=12,
+            fontweight="bold",
+            color=label_color,
+            zorder=5,
+        )
+
+    axis.axvline(1.0, color=DARK, linestyle="--", linewidth=1.5, zorder=3)
+    axis.text(
+        0.04,
+        0.015,
+        "Stopping is better",
+        transform=axis.transAxes,
+        ha="left",
+        va="bottom",
+        fontsize=12,
+        color=RED,
+    )
+    axis.set_yticks(y_positions)
+    axis.set_yticklabels(chart_data["Short label"])
+    axis.invert_yaxis()
+    axis.set_xlim(0, x_max)
+    axis.set_xlabel("Benefit-cost ratio (BCR)", fontsize=14, color=DARK)
+    fig.suptitle(
+        "What flips the decision? (worst case: cost to finish £46.8bn)",
+        color=DARK,
+        y=0.98,
+    )
+    axis.tick_params(axis="both", labelsize=13, colors=DARK)
+    axis.grid(axis="x", color="#D9DEE5", linewidth=0.8, zorder=1)
+    axis.set_axisbelow(True)
+    style_axis(axis)
+
+    legend_handles = [
+        Patch(facecolor=BLUE, label="Price"),
+        Patch(facecolor=TEAL, label="Benefits"),
+        Patch(facecolor="#FDC82F", label="Hypothetical crisis"),
+        Patch(facecolor="#7F8C9A", label="Cost to stop"),
+        Patch(facecolor=RED, label="Estimate and delivery"),
+        Line2D(
+            [0],
+            [0],
+            marker="D",
+            color="none",
+            markerfacecolor=DARK,
+            markeredgecolor=DARK,
+            label="Case B (£61.7bn)",
+        ),
+    ]
+    axis.legend(
+        handles=legend_handles,
+        loc="lower right",
+        bbox_to_anchor=(0.99, 0.04),
+        frameon=False,
+        fontsize=9,
+    )
+    fig.text(
+        0.01,
+        0.005,
+        "Our calculation. Sources: NAO (2026), ONS, DBT/BCIS, HS2 Ltd (2026).",
+        ha="left",
+        va="bottom",
+        fontsize=10,
+        color=DARK,
+    )
+    fig.savefig("whatif_main.png", dpi=200, facecolor="white")
     plt.close(fig)
 
 

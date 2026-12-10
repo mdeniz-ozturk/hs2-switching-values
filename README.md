@@ -35,7 +35,7 @@ This model asks how much further construction costs could rise before the benefi
 python hs2_model.py
 ```
 
-The script writes `assumptions.csv`, `results.csv`, `whatif.csv`, `thresholds.csv`, and `drivers.csv`, plus the slide-ready charts `chart.png`, `sweep.png`, `whatif.png`, `drivers.png`, and `thresholds.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. Its new "Cost to stop without optimism bias" scenario divides the stop cost by 1.66 while leaving benefits and finish costs unchanged; this is our A4 assumption, and gives BCRs of about 0.77 (case A) and 1.03 (case B). It requires pandas and matplotlib.
+The script writes `assumptions.csv`, `results.csv`, `whatif.csv`, `thresholds.csv`, and `drivers.csv`, plus the slide-ready charts `chart.png`, `sweep.png`, `whatif.png`, `whatif_main.png`, `drivers.png`, and `thresholds.png`, in the current directory. The what-if table shows each scenario's BCR and whether stopping is better for both cost cases. Its new "Cost to stop without optimism bias" scenario divides the stop cost by 1.66 while leaving benefits and finish costs unchanged; this is our A4 assumption, and gives BCRs of about 0.77 (case A) and 1.03 (case B). It requires pandas and matplotlib.
 
 ## Monitoring rule
 

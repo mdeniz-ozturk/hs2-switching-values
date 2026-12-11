@@ -1,0 +1,25 @@
+name,value,unit,description,source,type
+cost_to_finish_A,46.8,"GBP bn, 2025 prices, no future inflation","Cost to finish, low end of NAO range (total 87.7 minus 40.9 already spent)",NAO (2026),Source
+cost_to_finish_B,61.7,"GBP bn, 2025 prices, no future inflation","Cost to finish, high end of NAO range",NAO (2026),Source
+cost_to_stop,33.0,GBP bn,"Cost of cancelling now, low end of 33-58",HS2 Ltd (2026),Source (low end of range: worst case)
+bcr,1.5,ratio,"Benefit-cost ratio of finishing, low end of 1.5-6.4",NAO (2026) Figure 6,Source (low end of range: worst case)
+share_materials,0.4,fraction,Materials share of construction cost (ONS weight 40.4),ONS (2021),Assumption (upper bound)
+share_labour,0.475,fraction,Labour share of construction cost (ONS weight 47.5),ONS (2021),Assumption (upper bound)
+materials_nominal_growth_2019_2025,0.39,fraction,"Rise in construction material prices, 2019 to 2025","Specification Online (2026), citing BCIS",Source (secondary)
+labour_nominal_growth_2025,0.064,fraction,Rise in construction labour costs in 2025,"Patel (2026), Turner & Townsend",Source (secondary)
+cpi_2019,107.8,"index, 2015=100","Consumer prices index, 2019 annual average",ONS (2026),Source
+cpi_2024,133.9,"index, 2015=100","Consumer prices index, 2024 annual average",ONS (2026),Source
+cpi_2025,138.4,"index, 2015=100","Consumer prices index, 2025 annual average",ONS (2026),Source
+estimate_2020_low,35.0,"GBP bn, 2019 prices","2020 cost estimate, low end",NAO (2026) para 2.4,Source
+estimate_2020_high,45.0,"GBP bn, 2019 prices","2020 cost estimate, high end",NAO (2026) para 2.4,Source
+estimate_2026_low,70.9,"GBP bn, 2019 prices","2026 cost estimate, low end",NAO (2026) para 2.4,Source
+estimate_2026_high,82.2,"GBP bn, 2019 prices","2026 cost estimate, high end",NAO (2026) para 2.4,Source
+driver_underestimation,0.32,share,Share of cost increase due to underestimation,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
+driver_inefficient_delivery,0.23,share,Share of cost increase due to inefficient delivery,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
+driver_scope_change,0.11,share,Share of cost increase due to scope change,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
+driver_inflation,0.34,share,Share of cost increase due to inflation,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
+benefit_fall_scenario,0.15,fraction,Fall in benefits tested in scenarios and thresholds,"Our assumption, supported by NAO (2026) Figure 6",Our assumption
+estimate_increase_scenario,0.15,fraction,"Cost estimate increase tested, just above the case A limit",Our choice,Our assumption
+crisis_materials_real,0.3,fraction,Hypothetical crisis: materials rise above inflation,"Our choice, following tutor feedback",Our assumption
+crisis_labour_real,0.1,fraction,Hypothetical crisis: labour rises above inflation,"Our choice, following tutor feedback",Our assumption
+amber_fraction,0.5,fraction,Amber threshold as a fraction of red,Our choice,Our assumption

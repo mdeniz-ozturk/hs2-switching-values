@@ -1,4 +1,4 @@
-# Finish or stop HS2? A switching-value stress test
+# Finish or stop HS2? Stress-testing the decision against possible futures
 
 A small, transparent model that asks **how much the cost of finishing HS2 Phase 1 could rise before stopping becomes better value than finishing**, tests that limit against plausible futures, and turns the result into a monitoring rule.
 
@@ -168,16 +168,10 @@ python hs2_model.py
 
 The script prints the results and rewrites everything in `tables/` and `charts/`.
 
-## 8. Links to CEG8732
 
-- **Switching values** are the Green Book's sensitivity test: "the values that a key assumption would need to change to, in order to make an option no longer value for money" (HM Treasury, 2026a).
-- **Scenarios** are plausible futures, not predictions (L03).
-- **The monitoring rule** follows the observational method: monitor against thresholds set in advance and act when one is crossed (L07). It also fills the Monitoring step of ROAMEF (S07).
-- **"A decision without a stop condition is a hope"** (L09).
+## Use of AI
 
-## 9. Use of AI
-
-The code was drafted with GitHub Copilot from our written specification. Every output was checked by hand against our own calculations, and the charts were corrected where needed. The human set the method and assumptions and validated the results; the AI wrote code to that specification (CEG8732 L09).
+The code was first drafted with GitHub Copilot from our written specification. Claude (Anthropic) was used to help restructure the code, write this README and check the calculations. The method, assumptions and sources were chosen by us, based on our own research and judgement. We calculated the key results by hand first, then checked every model output against them.
 
 ## References
 

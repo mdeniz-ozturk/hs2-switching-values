@@ -114,7 +114,7 @@ The presentation slides refer to these as S1–S5.
 | | Assumption | Why | If it is wrong |
 |---|---|---|---|
 | **S1** | **Worst case.** Lowest official BCR (1.5) and lowest cost to stop (£33bn), for both ends of the cost-to-finish range. | If finishing still wins in the worst case, it wins in every case. | Real margins are wider, so our limits are cautious. |
-| **S2** | **Cost shares.** Materials at most 40% and labour at most 47.5% of the cost to finish (ONS, 2021). | These weights cover construction inputs only; HS2 also has design, land and management costs. | The real shares are lower, so the real limits are higher. Hillebrandt (1984) gives about 35% for materials as a cross-check. |
+| **S2** | **Cost shares.** Materials at most 40% and labour at most 47.5% of the cost to finish (ONS, 2021). | These weights cover construction inputs only; HS2 also has design, land and management costs. | The real shares are lower, so the real limits are higher. |
 | **S3** | **Real terms.** Only rises above general inflation (ONS CPI) count. | The cost to finish and the BCR exclude future inflation; general inflation moves costs and benefits together. | The Green Book prefers the GDP deflator; the two were close over this period. |
 | **S4** | **Scenarios.** Past repeats (materials 2019–2025, labour 2025, estimate growth 2020–2026 at its lower end) and our own choices (crisis: materials +30%, labour +10% real; estimate +15%; benefits −15%, supported by NAO Figure 6). | Plausible futures, not predictions (CEG8732 L03). The crisis follows tutor feedback and does not need to be realistic. | Each scenario is a one-off change of a chosen size; a different size would give a different BCR. |
 | **S5** | **Monitoring thresholds.** Red = case A switching value with benefits 15% lower. Amber = half of red (our choice). Measured in real terms from today's estimate (2025 prices). | Starts from the situation NAO describes today and gives time to prepare before red. | A different amber fraction changes only the warning time, not the red line. |
@@ -144,7 +144,6 @@ To test a different assumption, change a value in `data/inputs.csv` and run the 
 - **Simple model.** One value per input, and no timing or discounting of costs. A Monte Carlo simulation would show the probability of crossing each line (CEG8732 L07).
 - **Weak data points.** The labour figure covers one year and the materials figure comes from a secondary source; both should be checked against official DBT and ONS series.
 - **Owner's forecasts.** The cost, BCR and Figure 4 figures come from HS2 Ltd and DfT, and NAO notes that Figure 4 is not audited, so we rate this evidence grade D (L09).
-- **Discount rate.** The published BCR uses the previous 3.5% discount rate; HM Treasury has since lowered it to 3.0% (HM Treasury, 2026b).
 - **Next steps (individual report):** smaller cuts within the project, such as removing stations, and environmental and social effects, not only cost.
 
 ## 7. Repository
@@ -177,11 +176,9 @@ The code was first drafted with GitHub Copilot from our written specification. C
 
 High Speed Two (HS2) Ltd (2026) *HS2 cancellation cost advice*. 19 May. Available at: https://www.gov.uk/government/publications/hs2-cancellation-cost-advice (Accessed: 11 December 2026).
 
-Hillebrandt, P.M. (1984) *Analysis of the British construction industry*. London: Macmillan.
 
-HM Treasury (2026a) *The Green Book (2026)*. London: HM Treasury. Available at: https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government/the-green-book-2026 (Accessed: 11 December 2026).
+HM Treasury (2026) *The Green Book (2026)*. London: HM Treasury. Available at: https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government/the-green-book-2026 (Accessed: 11 December 2026).
 
-HM Treasury (2026b) *Green Book discount rate review: HM Treasury response*. London: HM Treasury. Available at: https://www.gov.uk/government/publications/green-book-discount-rate-review-2026/green-book-discount-rate-review-hm-treasury-response (Accessed: 11 December 2026).
 
 National Audit Office (2026) *High Speed Two reset*. HC 52, Session 2026–27. London: NAO. Available at: https://www.nao.org.uk/reports/high-speed-two-reset/ (Accessed: 11 December 2026).
 

@@ -1,13 +1,13 @@
-# Finish or stop HS2? Stress-testing the decision against possible futures
+# Finish or stop HS2? A sensitivity analysis of the decision
 
 A small, transparent model that asks **how much the cost of finishing HS2 Phase 1 could rise before stopping becomes better value than finishing**, tests that limit against plausible futures, and turns the result into a monitoring rule.
 
-Part of the Group EM-03 presentation for CEG8732 *Industry, Sustainable Systems and Professionalism*, Newcastle University, December 2026. Model by Mehmet Deniz Öztürk. It was extended in December 2026 for his individual report: limits for the cost to stop and for each benefit type, scenarios without optimism bias, a Euston threshold and a break-even chart (section 4).
+Model by Mehmet Deniz Öztürk for CEG8732 *Industry, Sustainable Systems and Professionalism*, Newcastle University, December 2026. It started as my part of the Group EM-03 presentation, and I then expanded it for my individual report (section 4).
 
 | | |
 |---|---|
 | **Question** | How far can costs rise before finishing HS2 Phase 1 is no longer value for money? |
-| **Method** | Switching values, as required by the Green Book (HM Treasury, 2026), plus what-if scenarios |
+| **Method** | Switching values, as required by the Green Book (HM Treasury, 2026), as part of a sensitivity analysis with what-if scenarios |
 | **Finding** | Material and labour price rises are unlikely to flip the decision. Growth in the cost estimate itself could. |
 | **Answer** | Finish, but reopen the decision if the cost-to-finish estimate rises more than **8.1%** in real terms (about £50.6bn), with an early warning at **4.1%** (about £48.7bn). First check: the new cost baseline in spring 2027. |
 
@@ -19,7 +19,19 @@ HS2 Phase 1's cost estimate nearly doubled between 2020 and 2026, from £35–45
 
 So the useful question is no longer "was HS2 a good idea?" but "from today, is finishing still better than stopping, and what would have to happen for that to change?"
 
-Our tutor's feedback was that costs are dynamic: material prices rose after the pandemic and could rise again, for example in a geopolitical crisis. So the model does not stop at one answer. It stress-tests the answer.
+Tutor feedback was that costs are dynamic: material prices rose after the pandemic and could rise again, for example in a geopolitical crisis. So the model does not stop at one answer. It tests how sensitive that answer is.
+
+**Where to find each part of the report**
+
+| Report | Here |
+|---|---|
+| Equations 2–5 | section 2, `hs2_model.py` |
+| Table 5 (scenarios), Figure 5, Appendix A2 | section 3, `tables/scenario_details.csv` |
+| Table 6 (assumptions) | section 5 |
+| Table 7 (switching values) | sections 3 and 4, `tables/switching_values.csv` |
+| Figure 2 (overview) | drawn separately from the results below |
+| Figures 3, 5 and 6 | section 3 |
+| Figure 4 | section 4 |
 
 ## 2. Method
 
@@ -32,19 +44,21 @@ flowchart LR
     C --> F[Monitoring rule<br/>amber and red lines]
 ```
 
-**Step 1. Compare finishing with stopping.** Money already spent is sunk: it is lost either way, so it is left out. The decision compares the benefits of finishing with the *extra* cost of finishing instead of stopping:
+**Step 1. Compare finishing with stopping (Equation 2, rearranged).** Money already spent is sunk: it is lost either way, so it is left out. The decision compares the benefits of finishing with the *extra* cost of finishing instead of stopping:
 
 > BCR = benefits ÷ (cost to finish − cost to stop)
 
-**Step 2. Back-calculate the benefits.** NAO publishes the BCR but not the benefits in pounds, so:
+**Step 2. Back-calculate the benefits (Equation 2).** NAO publishes the BCR but not the benefits in pounds, so:
 
 > benefits = BCR × (cost to finish − cost to stop) = 1.5 × (46.8 − 33) = **£20.7bn** (case A)
 
-**Step 3. Find the switching value.** The BCR falls to 1 when the cost to finish equals benefits plus the cost to stop (20.7 + 33 = £53.7bn):
+**Step 3. Find the switching value (Equations 3.1–3.3).** The BCR falls to 1 when the cost to finish equals benefits plus the cost to stop (20.7 + 33 = £53.7bn):
 
 > margin = (benefits + cost to stop − cost to finish) ÷ cost to finish = 6.9 ÷ 46.8 = **14.7%** (case A)
 
-**Step 4. Limits for each cost item.** A price rise only affects its own share of the cost, so materials (40% of the cost) would have to rise 14.7% ÷ 0.40 = **36.9%** to push the total up by 14.7%.
+The same is done for the benefits (1 − 1 ÷ BCR) and the cost to stop (cost to finish − benefits). Section 4 gives these results.
+
+**Step 4. Limits for each cost item (Equation 4).** A price rise only affects its own share of the cost, so materials (40% of the cost) would have to rise 14.7% ÷ 0.40 = **36.9%** to push the total up by 14.7%.
 
 Only materials and labour are tested on their own, for three reasons:
 
@@ -52,12 +66,12 @@ Only materials and labour are tested on their own, for three reasons:
 - Both have published figures for past rises, so their limits can be compared with something real.
 - The other 12.5% would have to rise by about 118% above inflation (case A) or 186% (case B) on its own to flip the decision.
 
-**Step 5. Remove general inflation.** The cost to finish and the BCR exclude future inflation, and general inflation raises costs and benefits together. Only rises above inflation matter:
+**Step 5. Remove general inflation (Equation 5).** The cost to finish and the BCR exclude future inflation, and general inflation raises costs and benefits together. Only rises above inflation matter:
 
 > real increase = (1 + nominal increase) ÷ (CPI end ÷ CPI start) − 1<br>
 > Materials 2019–2025: 1.39 ÷ (138.4 ÷ 107.8) − 1 = **+8.3%**
 
-**Step 6. What-if scenarios.** Each scenario changes one thing (or two) and recalculates the BCR:
+**Step 6. What-if scenarios (Table 5 of the report).** Each scenario changes one thing (or two) and recalculates the BCR:
 
 > new cost to finish = cost to finish × (1 + share × real increase) &nbsp;&nbsp;(for price rises)<br>
 > new BCR = benefits ÷ (new cost to finish − cost to stop)
@@ -78,15 +92,15 @@ Every calculation is done for both ends of the official cost-to-finish range: **
 
 ![Limits compared with past real rises](charts/limits_vs_history.png)
 
-### Stress test
+### Sensitivity analysis
 
-![Stress test: BCR under each scenario](charts/stress_test.png)
+![Sensitivity analysis: BCR under each scenario](charts/sensitivity_analysis.png)
 
 The number in each bar is the BCR for case A; the diamond is case B. Left of the dashed line, stopping is better.
 
 | No. | Scenario | What changes | BCR case A | BCR case B |
 |---:|---|---|---:|---:|
-| – | Base case (today) | – | 1.50 | 1.50 |
+| – | Today (worst-case BCR selected) | – | 1.50 | 1.50 |
 | 1 | Material cost increase repeat | Materials +8.3% real | 1.35 | 1.40 |
 | 2 | Labour cost increase repeat | Labour +2.9% real | 1.43 | 1.46 |
 | 3 | Benefits fall | Benefits −15% | 1.27 | 1.27 |
@@ -96,7 +110,7 @@ The number in each bar is the BCR for case A; the diamond is case B. Left of the
 | 7 | Budget estimation spike | Total cost +83%, like 2020–2026 | **0.39** | **0.54** |
 | 8 | No optimism bias in cost to stop | Cost to stop £33bn → £19.9bn | **0.77** | 1.03 |
 | 9 | Hypothetical: 3rd + 8th | Benefits −15%, cost to stop £19.9bn | **0.65** | **0.87** |
-| 10 | Remove station (Euston) | Cost to finish −£4.1bn | threshold only, see section 4 | |
+| 10 | Remove station (Euston) | Cost to finish −£4.1bn | better value only if Euston adds < 19.8% of the benefits | < 9.5% |
 
 The numbers are those of Table 5 in the individual report. The cost and benefit values behind each BCR are in `tables/scenario_details.csv` (Appendix A2 of the report).
 
@@ -106,7 +120,7 @@ Prices and benefits on their own do not flip the decision. A severe crisis, rene
 
 NAO Figure 4 (an HS2 Ltd analysis) attributes the recent cost increase to underestimation (32%), inefficient delivery (23%), scope change (11%) and inflation (34%). So **66% of the increase was not inflation**: the cost grew because there was more work and it was done less efficiently, not mainly because prices rose (NAO, 2026). Splitting the real 2020–2026 growth across these causes, underestimation alone (+40% to +50%) and inefficient delivery alone (+29% to +36%) would each exceed both switching values. See `charts/extra/cost_drivers.png`.
 
-### Our answer: a decision with a stop condition
+### The answer: a decision with a stop condition
 
 ![Monitoring rule: amber and red thresholds](charts/monitoring_rule.png)
 
@@ -120,7 +134,7 @@ NAO Figure 4 (an HS2 Ltd analysis) attributes the recent cost increase to undere
 
 Red does not mean "stop automatically". It means the finish, stop or smaller-scope options must be compared again with the new numbers. The Department for Transport would apply the rule, starting with HS2 Ltd's new cost baseline in spring 2027.
 
-## 4. Added for the individual report
+## 4. Expanded model (individual report)
 
 **Cost and benefits moving together.** Each line shows where the BCR is exactly 1. Red is the case A line when benefits are 15% lower; amber is half of red.
 
@@ -149,15 +163,15 @@ If one benefit is lost completely, the BCR becomes 1.5 × (1 − its share), in 
 
 ## 5. Assumptions
 
-S1–S5 are the group assumptions shown on the slides. S6 and S7 cover the tests added for the individual report, which has the full list in Table 6.
+S1–S5 are the assumptions shown on the presentation slides. S6 and S7 cover the tests added for the individual report, which has the full list in Table 6.
 
 | | Assumption | Why | If it is wrong |
 |---|---|---|---|
-| **S1** | **Worst case.** Lowest official BCR (1.5) and lowest cost to stop (£33bn), for both ends of the cost-to-finish range. | If finishing still wins in the worst case, it wins across the published ranges. | Real margins are wider, so our limits are cautious. |
-| **S2** | **Cost shares.** Materials at most 40% and labour at most 47.5% of the cost to finish (ONS, 2021). | The ONS infrastructure weights are the published split we found. They cover construction inputs on roads and bridges, not rail, and leave out design, land and management costs. | The real shares are probably lower, so the real limits are higher. |
+| **S1** | **Worst case.** Lowest official BCR (1.5) and lowest cost to stop (£33bn), for both ends of the cost-to-finish range. | If finishing still wins in the worst case, it wins across the published ranges. | Real margins are wider, so the limits are cautious. |
+| **S2** | **Cost shares.** Materials at most 40% and labour at most 47.5% of the cost to finish (ONS, 2021). | The ONS infrastructure weights are the published split used here. They cover construction inputs on roads and bridges, not rail, and leave out design, land and management costs. | The real shares are probably lower, so the real limits are higher. |
 | **S3** | **Real terms.** Only rises above general inflation (ONS CPI) count. | The cost to finish and the BCR exclude future inflation; general inflation moves costs and benefits together. | The Green Book prefers the GDP deflator; the two were close over this period. |
-| **S4** | **Scenarios.** Past repeats (materials 2019–2025, labour 2025, estimate growth 2020–2026 at its lower end) and our own choices (crisis: materials +30%, labour +10% real; estimate +15%; benefits −15%, supported by NAO Figure 6). | Plausible futures, not predictions (CEG8732 L03). The crisis follows tutor feedback and does not need to be realistic. | Each scenario is a one-off change of a chosen size; a different size would give a different BCR. |
-| **S5** | **Monitoring thresholds.** Red = case A switching value with benefits 15% lower. Amber = half of red (our choice). Measured in real terms from today's estimate (2025 prices). | Starts from the situation NAO describes today and gives time to prepare before red. | A different amber fraction changes only the warning time, not the red line. |
+| **S4** | **Scenarios.** Past repeats (materials 2019–2025, labour 2025, estimate growth 2020–2026 at its lower end) and my own choices (crisis: materials +30%, labour +10% real; estimate +15%; benefits −15%, supported by NAO Figure 6). | Plausible futures, not predictions (CEG8732 L03). The crisis follows tutor feedback and does not need to be realistic. | Each scenario is a one-off change of a chosen size; a different size would give a different BCR. |
+| **S5** | **Monitoring thresholds.** Red = case A switching value with benefits 15% lower. Amber = half of red (my choice). Measured in real terms from today's estimate (2025 prices). | Starts from the situation NAO describes today and gives time to prepare before red. | A different amber fraction changes only the warning time, not the red line. |
 | **S6** | **Benefit mix.** Shares of each benefit type from DfT (2020), Table 2.12. | The only published breakdown. | If the mix has changed since 2020, the limits by benefit type change. |
 | **S7** | **Optimism bias.** The 66% is inside the £33bn. | HS2 Ltd's letter does not say how it applies to each end of the range. | If the £33bn does not include it, the 0.77 / 1.03 scenario does not apply. |
 
@@ -184,15 +198,7 @@ All inputs are in [`data/inputs.csv`](data/inputs.csv), each with its unit, desc
 
 To test a different assumption, change a value in `data/inputs.csv` and run the model again.
 
-## 7. Limitations and next steps
-
-- **Simple model.** One value per input, and no timing or discounting of costs. A Monte Carlo simulation would show the probability of crossing each line (CEG8732 L07), but it needs a probability for each input and the published figures give only ranges.
-- **Weak data points.** The labour figure covers one year and the materials figure comes from a secondary source; both should be checked against official DBT and ONS series.
-- **Owner's forecasts.** The cost, BCR and Figure 4 figures come from HS2 Ltd and DfT, and NAO notes that Figure 4 is not audited, so we rate this evidence grade D (L09).
-- **Mixed bases.** The BCR comes from discounted figures, while the costs are in 2025 prices and not discounted.
-- **Next steps:** repeat the model with the new cost and benefit baselines expected in 2027.
-
-## 8. Repository
+## 7. Repository
 
 ```
 README.md          this page
@@ -201,8 +207,8 @@ charts.py          draws the charts from the results
 data/inputs.csv    every input, with its source
 data/benefits.csv  Phase One benefits by type (DfT, 2020)
 tables/            results, whatif, scenario_details, thresholds, drivers, switching_values, benefit_losses, checks
-charts/            main charts: limits_vs_history, break_even, stress_test, monitoring_rule
-charts/extra/      backup charts: limits_vs_history, bcr_sweep, cost_drivers
+charts/            main charts: limits_vs_history, break_even, sensitivity_analysis, monitoring_rule
+charts/extra/      backup charts: bcr_sweep, cost_drivers
 ```
 
 **Run it:**
@@ -214,12 +220,11 @@ python hs2_model.py
 
 The script prints the results and rewrites everything in `tables/` and `charts/`.
 
-
 ## Use of AI
 
-The code was first drafted with GitHub Copilot from our written specification. Claude (Anthropic) was used to help restructure the code, write this README and check the calculations. The method, assumptions and sources were chosen by us, based on our own research and judgement. We calculated the key results by hand first, then checked every model output against them.
+**Presentation.** I chose the method, assumptions and sources, based on my own research and judgement, and calculated the key results by hand first. GitHub Copilot then drafted the first version of the code from my written specification. Claude (Anthropic) helped me restructure it and write this README. I checked the model outputs against my hand calculations.
 
-For the individual report, Claude wrote the code for steps 8 and 9, the benefit-loss table, the optimism-bias scenarios and the break-even chart, and updated this README.
+**Individual report.** The idea was mine. Feedback showed which areas could be explored in more depth, and I decided how to expand the model. Claude supported me in writing the added code, carrying out my calculations without errors and presenting the results as clearly as possible.
 
 ## References
 
@@ -227,13 +232,11 @@ Department for Transport (2020) *Full Business Case: High Speed 2 Phase One*. Lo
 
 High Speed Two (HS2) Ltd (2026) *HS2 cancellation cost advice*. 19 May. Available at: https://www.gov.uk/government/publications/hs2-cancellation-cost-advice (Accessed: 11 December 2026).
 
-
 HM Treasury (2026) *The Green Book (2026)*. London: HM Treasury. Available at: https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government/the-green-book-2026 (Accessed: 11 December 2026).
-
 
 National Audit Office (2026) *High Speed Two reset*. HC 52, Session 2026–27. London: NAO. Available at: https://www.nao.org.uk/reports/high-speed-two-reset/ (Accessed: 11 December 2026).
 
-Newcastle University (2026) *CEG8732 Industry, Sustainable Systems and Professionalism: lectures L03, L07, L09 and seminar S07*. Unpublished lecture material.
+Newcastle University (2026) *CEG8732 Industry, Sustainable Systems and Professionalism: lecture L03*. Unpublished lecture material.
 
 Office for National Statistics (2021) *Price movements in construction materials and plant hire, UK: 2019 to 2021*. 20 October. Available at: https://www.ons.gov.uk/economy/inflationandpriceindices/articles/pricemovementsinconstructionmaterialsandplanthireuk/2019to2021 (Accessed: 11 December 2026).
 

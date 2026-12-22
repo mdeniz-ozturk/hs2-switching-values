@@ -18,10 +18,10 @@ driver_underestimation,0.32,share,Share of cost increase due to underestimation,
 driver_inefficient_delivery,0.23,share,Share of cost increase due to inefficient delivery,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
 driver_scope_change,0.11,share,Share of cost increase due to scope change,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
 driver_inflation,0.34,share,Share of cost increase due to inflation,NAO (2026) Figure 4,"Source (HS2 Ltd analysis, not audited)"
-benefit_fall_scenario,0.15,fraction,Fall in benefits tested in scenarios and thresholds,"Our assumption, supported by NAO (2026) Figure 6",Our assumption
-estimate_increase_scenario,0.15,fraction,"Cost estimate increase tested, just above the case A limit",Our choice,Our assumption
-crisis_materials_real,0.3,fraction,Hypothetical crisis: materials rise above inflation,"Our choice, following tutor feedback",Our assumption
-crisis_labour_real,0.1,fraction,Hypothetical crisis: labour rises above inflation,"Our choice, following tutor feedback",Our assumption
-amber_fraction,0.5,fraction,Amber threshold as a fraction of red,Our choice,Our assumption
-optimism_bias_cost_to_stop,0.66,fraction,"Uplift HS2 Ltd applied to the cost to stop. The letter does not say how it applies to each end of the range; we assume it is inside the 33bn","HS2 Ltd (2026), cancellation cost advice",Source (its use on the low end is our assumption)
+benefit_fall_scenario,0.15,fraction,Fall in benefits tested in scenarios and thresholds,"My assumption, supported by NAO (2026) Figure 6",My assumption
+estimate_increase_scenario,0.15,fraction,"Cost estimate increase tested, just above the case A limit",My choice,My assumption
+crisis_materials_real,0.3,fraction,Hypothetical crisis: materials rise above inflation,"My choice, following tutor feedback",My assumption
+crisis_labour_real,0.1,fraction,Hypothetical crisis: labour rises above inflation,"My choice, following tutor feedback",My assumption
+amber_fraction,0.5,fraction,Amber threshold as a fraction of red,My choice,My assumption
+optimism_bias_cost_to_stop,0.66,fraction,"Uplift HS2 Ltd applied to the cost to stop. The letter does not say how it applies to each end of the range; I assume it is inside the 33bn","HS2 Ltd (2026), cancellation cost advice",Source (its use on the low end is my assumption)
 euston_public_funding,4.1,"GBP bn, mixed price base",Public funding still needed for Euston (1.6 station and Tube in 2025 prices + 2.5 tunnels in current prices); included in the cost to finish,NAO (2026) Part Six,Source

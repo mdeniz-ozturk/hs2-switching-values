@@ -32,7 +32,7 @@ def make_all_charts(cases, historical, inputs, whatif, thresholds, drivers):
         os.makedirs(folder, exist_ok=True)
     # Report charts
     break_even_chart(cases, inputs, thresholds)
-    stress_test_chart(whatif)
+    sensitivity_chart(whatif, cases, inputs)
     monitoring_rule_chart(thresholds)
     limits_vs_history_chart(cases, historical)
     # Backup charts
@@ -120,11 +120,15 @@ def break_even_chart(cases, inputs, thresholds):
     plt.close(fig)
 
 
-def stress_test_chart(whatif):
-    """Slide chart: BCR under each what-if scenario, cases A and B."""
+def sensitivity_chart(whatif, cases, inputs):
+    """Report chart: BCR under all ten scenarios of Table 5, cases A and B.
+
+    Scenario 10 (remove Euston) has no single BCR, because Euston's share of
+    the benefits is not published, so its row shows the threshold as text.
+    """
     # Numbers are those of Table 5 in the report
     scenario_labels = {
-        0: "Base case (today)",
+        0: "Today (worst-case BCR selected)",
         1: "1. Materials +8.3%",
         2: "2. Labour +2.9%",
         3: "3. Benefits −15%",
@@ -202,17 +206,32 @@ def stress_test_chart(whatif):
 
     axis.axvline(1.0, color=DARK, linestyle="--", linewidth=1.5, zorder=3)
     axis.text(
-        0.04,
-        0.015,
+        0.98,
+        len(chart_data) - 1,
         "Stopping is better",
-        transform=axis.transAxes,
-        ha="left",
-        va="bottom",
+        ha="right",
+        va="center",
         fontsize=12,
         color=RED,
     )
-    axis.set_yticks(y_positions)
-    axis.set_yticklabels(chart_data["Short label"])
+    saving = inputs["euston_public_funding"]
+    euston_row = len(chart_data)
+    # White strip: this row has no BCR, so the zones do not apply to it
+    axis.axhspan(euston_row - 0.45, euston_row + 0.6, color="white", zorder=3.5)
+    axis.text(
+        0.02,
+        euston_row,
+        "No single BCR. Better value only if Euston adds less than "
+        f"{saving / cases['A']['benefits']:.1%} (case A)\n"
+        f"or {saving / cases['B']['benefits']:.1%} (case B) of the total benefits",
+        va="center",
+        fontsize=11,
+        color=DARK,
+        zorder=5,
+    )
+    axis.set_yticks(y_positions + [euston_row])
+    axis.set_yticklabels(list(chart_data["Short label"]) + ["10. Without Euston"])
+    axis.set_ylim(-0.6, euston_row + 0.6)
     axis.invert_yaxis()
     axis.set_xlim(0, x_max)
     axis.set_xlabel("Benefit-cost ratio (BCR)", fontsize=14, color=DARK)
@@ -240,7 +259,7 @@ def stress_test_chart(whatif):
     axis.legend(
         handles=legend_handles,
         loc="lower right",
-        bbox_to_anchor=(0.99, 0.04),
+        bbox_to_anchor=(0.995, 0.09),
         frameon=False,
         fontsize=9,
     )
@@ -254,7 +273,7 @@ def stress_test_chart(whatif):
         color=DARK,
     )
     fig.savefig(
-        os.path.join(CHARTS, "stress_test.png"), dpi=200, facecolor="white"
+        os.path.join(CHARTS, "sensitivity_analysis.png"), dpi=200, facecolor="white"
     )
     plt.close(fig)
 
@@ -683,7 +702,7 @@ def cost_drivers_chart(drivers, cases):
     axis.invert_yaxis()
     axis.set_xlabel("Equivalent real growth (%)", fontsize=14, color=DARK)
     axis.set_title(
-        "Why did the total nearly double? Non-price causes vs our limits",
+        "Why did the total nearly double? Non-price causes vs the limits",
         color=DARK,
     )
     axis.xaxis.set_major_formatter(PercentFormatter(xmax=1.0))

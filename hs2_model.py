@@ -48,7 +48,7 @@ def load_benefit_shares(path=BENEFITS_FILE):
 
     The values are DfT's 2020 figures for Phase One (present value, 2015
     prices). Only the shares are used, so the price base does not matter,
-    but we assume the mix of benefits has not changed since 2020.
+    but the model assumes the mix of benefits has not changed since 2020.
     """
     table = pd.read_csv(path)
     return dict(zip(table["group"], table["value_gbp_m"] / table["value_gbp_m"].sum()))
@@ -67,7 +67,7 @@ def switching_values(cost_to_finish, inputs, benefit_fall=0.0):
     NAO publishes the BCR, not the benefits in pounds, so the benefits are
     back-calculated:
         benefits = BCR x (cost to finish - cost to stop)
-    The money already spent is sunk: it is lost whether we finish or stop,
+    The money already spent is sunk: it is lost whether HS2 is finished or stopped,
     so it does not enter the comparison.
 
     The BCR falls to 1 when cost to finish = benefits + cost to stop, so the

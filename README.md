@@ -37,11 +37,13 @@ Tutor feedback was that costs are dynamic: material prices rose after the pandem
 
 ```mermaid
 flowchart LR
-    A[Official figures<br/>NAO, HS2 Ltd, ONS] --> B[Back-calculate<br/>benefits]
-    B --> C[Switching values<br/>how far costs can rise]
-    C --> D[Compare with<br/>past real increases]
-    C --> E[What-if<br/>scenarios]
-    C --> F[Monitoring rule<br/>amber and red lines]
+    A[Official figures<br/>NAO, DfT, HS2 Ltd, ONS] --> B[Total benefits<br/>calculated from the BCR]
+    B --> C[Limits<br/>where the BCR falls to 1.0]
+    C --> D[Past real rises]
+    C --> E[What-if scenarios]
+    D --> F[Monitoring rule<br/>amber and red lines]
+    E --> F
+    F -. repeat with the 2027 baseline .-> A
 ```
 
 **Step 1. Compare finishing with stopping (Equation 2, rearranged).** Money already spent is sunk: it is lost either way, so it is left out. The decision compares the benefits of finishing with the *extra* cost of finishing instead of stopping:

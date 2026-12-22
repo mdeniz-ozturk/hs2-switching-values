@@ -134,9 +134,9 @@ NAO Figure 4 (an HS2 Ltd analysis) attributes the recent cost increase to undere
 
 **How the red line is calculated (case A, benefits 15% lower):** benefits 20.7 × 0.85 = £17.6bn → the BCR reaches 1 at 17.6 + 33 = £50.6bn → (50.6 − 46.8) ÷ 46.8 = **8.1%**. Materials: 8.1 ÷ 0.40 = 20.3%. Labour: 8.1 ÷ 0.475 = 17.1%.
 
-Red does not mean "stop automatically". It means the finish, stop or smaller-scope options must be compared again with the new numbers. The Department for Transport would apply the rule, starting with HS2 Ltd's new cost baseline in spring 2027.
+Red does not mean "stop automatically". It means the finish, stop or smaller-scope options must be compared again with the new numbers.
 
-## 4. Expanded model (individual report)
+## 4. Expanded model
 
 **Cost and benefits moving together.** Each line shows where the BCR is exactly 1. Red is the case A line when benefits are 15% lower; amber is half of red.
 

@@ -1,0 +1,5 @@
+Check,Case A,Case B
+"Benefits, GBP bn",20.700,43.050
+"Lowest cost to stop, GBP bn",26.100,18.650
+Euston pays to cut if it adds less than (share of benefits),0.198,0.095
+BCR if case B's benefits apply to both cases,3.120,1.500

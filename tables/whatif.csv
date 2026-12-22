@@ -1,9 +1,11 @@
-Scenario,BCR case A,Decision case A,BCR case B,Decision case B
-Base case,1.50,finish is better,1.50,finish is better
-Materials repeat 2019-2025,1.35,finish is better,1.40,finish is better
-Labour repeats 2025 for one year,1.43,finish is better,1.46,finish is better
-Benefits fall 15%,1.27,finish is better,1.27,finish is better
-Benefits fall 15% and materials repeat,1.15,finish is better,1.19,finish is better
-Severe geopolitical shock,0.96,stop is better,1.10,finish is better
-Total estimate +15%,0.99,stop is better,1.13,finish is better
-2020-2026 estimate jump repeats,0.39,stop is better,0.54,stop is better
+No.,Scenario,BCR case A,Decision case A,BCR case B,Decision case B
+0,Base case,1.50,finish is better,1.50,finish is better
+1,Material cost increase repeat,1.35,finish is better,1.40,finish is better
+2,Labour cost increase repeat,1.43,finish is better,1.46,finish is better
+3,Benefits fall,1.27,finish is better,1.27,finish is better
+4,Hypothetical: 1st + 3rd,1.15,finish is better,1.19,finish is better
+5,Hypothetical supply crisis,0.96,stop is better,1.10,finish is better
+6,Budget estimation increase,0.99,stop is better,1.13,finish is better
+7,Budget estimation spike,0.39,stop is better,0.54,stop is better
+8,No optimism bias in cost to stop,0.77,stop is better,1.03,finish is better
+9,Hypothetical: 3rd + 8th,0.65,stop is better,0.87,stop is better

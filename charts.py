@@ -1,7 +1,8 @@
 """Charts for the HS2 switching-value model.
 
 hs2_model.py does the calculations; this file only draws them.
-Slide charts are saved to charts/, backup charts to charts/extra/.
+Main charts are saved to charts/, backup charts to charts/extra/.
+Charts carry no title: the caption in the report or README does that job.
 """
 
 import os
@@ -21,50 +22,126 @@ LIGHT_BLUE = "#8ED8F8"
 RED = "#C60C30"
 TEAL = "#00A39B"
 DARK = "#051435"
-SOURCE_LINE = "Sources: NAO (2026), ONS, DBT/BCIS. Our calculation."
+GREY = "#5B6B7F"
+SOURCE_LINE = "Sources: NAO (2026), ONS, DBT. Author's calculation."
 
 
 def make_all_charts(cases, historical, inputs, whatif, thresholds, drivers):
     """Draw every chart from the model results."""
     for folder in (CHARTS, EXTRA):
         os.makedirs(folder, exist_ok=True)
-    # Slide charts
+    # Report charts
+    break_even_chart(cases, inputs, thresholds)
     stress_test_chart(whatif)
     monitoring_rule_chart(thresholds)
-    # Backup charts
     limits_vs_history_chart(cases, historical)
+    # Backup charts
     bcr_sweep_chart(cases["A"], inputs)
     cost_drivers_chart(drivers, cases)
 
+
+def break_even_chart(cases, inputs, thresholds):
+    """Report chart: cost rise and benefit fall together.
+
+    Each line joins the points where the BCR is exactly 1:
+        cost rise = ((1 - fall) x benefits + cost to stop) / cost to finish - 1
+    Below a line finishing is better value; above it stopping is.
+    """
+    plt.rcParams.update(
+        {
+            "font.family": ["Arial", "DejaVu Sans"],
+            "font.size": 14,
+            "text.color": DARK,
+            "axes.labelcolor": DARK,
+            "xtick.color": DARK,
+            "ytick.color": DARK,
+        }
+    )
+    stop = inputs["cost_to_stop"]
+    limit_fall = 1 - 1 / inputs["bcr"]
+
+    def break_even(case, fall):
+        data = cases[case]
+        return ((1 - fall) * data["benefits"] + stop) / data["cost_to_finish"] - 1
+
+    fig, axis = plt.subplots(
+        figsize=(12, 6.75), facecolor="white", layout="constrained"
+    )
+    falls = [0, limit_fall]
+    line_a = [break_even("A", fall) for fall in falls]
+    line_b = [break_even("B", fall) for fall in falls]
+    axis.fill_between(falls, 0, line_a, color=TEAL, alpha=0.18, linewidth=0)
+    axis.fill_between(falls, line_a, line_b, color="#FDC82F", alpha=0.28, linewidth=0)
+    axis.fill_between(falls, line_b, 0.28, color=RED, alpha=0.10, linewidth=0)
+    axis.axvspan(limit_fall, 0.40, color=RED, alpha=0.10, linewidth=0)
+    axis.plot(falls, line_a, color=NAVY, linewidth=2.8)
+    axis.plot(falls, line_b, color=BLUE, linewidth=2.8)
+
+    axis.text(0.02, 0.02, "Finishing is better in both cases", fontsize=14)
+    axis.text(0.036, 0.158, "Depends on\nthe case", fontsize=13, va="center")
+    axis.text(0.235, 0.17, "Stopping is better in both cases", fontsize=14, color=RED)
+    axis.annotate(
+        f"Case A (£{cases['A']['cost_to_finish']:.1f}bn): +{line_a[0]:.1%}",
+        (0.006, 0.088), xytext=(0, 0), textcoords="offset points",
+        color=NAVY, fontweight="bold", fontsize=13,
+    )
+    axis.annotate(
+        f"Case B (£{cases['B']['cost_to_finish']:.1f}bn): +{line_b[0]:.1%}",
+        (0, line_b[0]), xytext=(14, 4), textcoords="offset points",
+        color=BLUE, fontweight="bold", fontsize=13,
+    )
+    fall = inputs["benefit_fall_scenario"]
+    red = break_even("A", fall)
+    amber = red * inputs["amber_fraction"]
+    for value, colour, label, offset, side in (
+        (red, RED, f"Red: +{red:.1%}", (-10, -20), "right"),
+        (amber, "#FDC82F", f"Amber: +{amber:.1%}", (12, -5), "left"),
+    ):
+        axis.scatter([fall], [value], s=120, color=colour, edgecolor=DARK, zorder=5)
+        axis.annotate(
+            label, (fall, value), xytext=offset, textcoords="offset points",
+            fontsize=13, ha=side,
+        )
+    axis.annotate(
+        f"−{limit_fall:.1%}", (limit_fall, 0), xytext=(6, 8),
+        textcoords="offset points", fontsize=13, fontweight="bold",
+    )
+    axis.set_xlim(0, 0.40)
+    axis.set_ylim(0, 0.28)
+    axis.xaxis.set_major_formatter(PercentFormatter(xmax=1.0, decimals=0))
+    axis.yaxis.set_major_formatter(PercentFormatter(xmax=1.0, decimals=0))
+    axis.set_xlabel("Fall in benefits", fontsize=14)
+    axis.set_ylabel("Real rise in cost to finish", fontsize=14)
+    axis.tick_params(axis="both", labelsize=13)
+    style_axis(axis)
+    fig.savefig(
+        os.path.join(CHARTS, "break_even.png"), dpi=200, facecolor="white"
+    )
+    plt.close(fig)
+
+
 def stress_test_chart(whatif):
     """Slide chart: BCR under each what-if scenario, cases A and B."""
+    # Numbers are those of Table 5 in the report
     scenario_labels = {
-        "Base case": "Today",
-        "Labour repeats 2025 for one year": "Labour costs rise again (like 2025)",
-        "Materials repeat 2019-2025": "Material prices rise again (like 2019-25)",
-        "Benefits fall 15%": "Benefits 15% lower",
-        "Benefits fall 15% and materials repeat": "Benefits lower + materials rise",
-        "Total estimate +15%": "Cost estimate +15%",
-        "Severe geopolitical shock": (
-            "Hypothetical crisis (materials +30%, labour +10%)"
-        ),
-        "2020-2026 estimate jump repeats": (
-            "Estimate jumps again (like 2020-26)"
-        ),
+        0: "Base case (today)",
+        1: "1. Materials +8.3%",
+        2: "2. Labour +2.9%",
+        3: "3. Benefits −15%",
+        4: "4. Benefits −15%, materials +8.3%",
+        5: "5. Supply crisis",
+        6: "6. Total cost +15%",
+        7: "7. Total cost +83%",
+        8: "8. Cost to stop £19.9bn",
+        9: "9. Benefits −15%, cost to stop £19.9bn",
     }
     scenario_colors = {
-        "Base case": NAVY,
-        "Labour repeats 2025 for one year": BLUE,
-        "Materials repeat 2019-2025": BLUE,
-        "Benefits fall 15%": TEAL,
-        "Benefits fall 15% and materials repeat": TEAL,
-        "Severe geopolitical shock": "#FDC82F",
-        "Total estimate +15%": RED,
-        "2020-2026 estimate jump repeats": RED,
+        0: NAVY, 1: BLUE, 2: BLUE, 3: TEAL, 4: TEAL,
+        5: "#FDC82F", 6: RED, 7: RED, 8: GREY, 9: GREY,
     }
 
     chart_data = whatif.copy()
-    chart_data["Short label"] = chart_data["Scenario"].map(scenario_labels)
+    chart_data["Short label"] = chart_data["No."].map(scenario_labels)
     chart_data = chart_data.sort_values("BCR case A", ascending=False)
     y_positions = list(range(len(chart_data)))
 
@@ -89,7 +166,7 @@ def stress_test_chart(whatif):
         y_positions,
         chart_data["BCR case A"],
         height=0.56,
-        color=[scenario_colors[name] for name in chart_data["Scenario"]],
+        color=[scenario_colors[number] for number in chart_data["No."]],
         zorder=2,
     )
     axis.scatter(
@@ -108,7 +185,7 @@ def stress_test_chart(whatif):
     ):
         label_color = (
             DARK
-            if chart_data.iloc[position]["Scenario"] == "Severe geopolitical shock"
+            if chart_data.iloc[position]["No."] == 5
             else "white"
         )
         axis.text(
@@ -147,8 +224,9 @@ def stress_test_chart(whatif):
     legend_handles = [
         Patch(facecolor=BLUE, label="Price"),
         Patch(facecolor=TEAL, label="Benefits"),
-        Patch(facecolor="#FDC82F", label="Hypothetical crisis"),
+        Patch(facecolor="#FDC82F", label="Supply crisis"),
         Patch(facecolor=RED, label="Estimate and delivery"),
+        Patch(facecolor=GREY, label="Cost to stop"),
         Line2D(
             [0],
             [0],
@@ -169,7 +247,7 @@ def stress_test_chart(whatif):
     fig.text(
         0.01,
         0.005,
-        "Our calculation. Sources: NAO (2026), ONS, DBT/BCIS, HS2 Ltd (2026).",
+        "Author's calculation. Sources: NAO (2026), ONS, DBT, HS2 Ltd (2026).",
         ha="left",
         va="bottom",
         fontsize=10,
@@ -184,7 +262,7 @@ def stress_test_chart(whatif):
 def monitoring_rule_chart(thresholds):
     """Slide chart: amber and red monitoring thresholds as traffic-light bands."""
     indicator_names = {
-        "Total estimate": "Cost to finish estimate",
+        "Total estimate": "Cost to finish",
         "Materials": "Materials above inflation",
         "Labour": "Labour above inflation",
     }
@@ -196,7 +274,7 @@ def monitoring_rule_chart(thresholds):
         for row in thresholds.to_dict("records")
     }
     bands = [
-        ("Cost to finish estimate", *threshold_values["Total estimate"]),
+        ("Cost to finish", *threshold_values["Total estimate"]),
         ("Materials above inflation", *threshold_values["Materials"]),
         ("Labour above inflation", *threshold_values["Labour"]),
     ]
@@ -283,9 +361,8 @@ def monitoring_rule_chart(thresholds):
     axis.invert_yaxis()
     axis.set_ylim(2.5, -0.85)
     axis.set_xlim(0, axis_max)
-    axis.xaxis.set_major_formatter(PercentFormatter(xmax=1.0))
-    axis.set_xlabel("Real increase from today (%)", fontsize=14, color=DARK)
-    axis.set_title("Monitoring rule: when to reopen the decision", color=DARK)
+    axis.xaxis.set_major_formatter(PercentFormatter(xmax=1.0, decimals=0))
+    axis.set_xlabel("Real rise from today (case A)", fontsize=14, color=DARK)
     axis.tick_params(axis="both", labelsize=13, colors=DARK)
     axis.grid(axis="x", color="#D9DEE5", linewidth=0.8)
     axis.set_axisbelow(True)
@@ -293,7 +370,7 @@ def monitoring_rule_chart(thresholds):
     fig.text(
         0.01,
         0.012,
-        "Our calculation. Red = switching value if benefits also fall 15% "
+        "Author's calculation. Red = switching value if benefits also fall 15% "
         "(NAO Fig. 6 suggests they already have). Amber = half.",
         ha="left",
         va="bottom",
@@ -308,8 +385,9 @@ def monitoring_rule_chart(thresholds):
 
 
 def limits_vs_history_chart(cases, historical):
-    """Backup chart: switching limits compared with historical real increases."""
+    """Report chart: switching limits compared with historical real increases."""
     drivers = ["Materials", "Labour", "Total estimate"]
+    driver_names = ["Materials", "Labour", "Total cost"]
     y_positions = list(range(len(drivers)))
     bar_height = 0.22
     offsets = [-bar_height, 0, bar_height]
@@ -347,9 +425,9 @@ def limits_vs_history_chart(cases, historical):
             height=bar_height,
             color=limit_colors[case],
             label=(
-                "Limit (cost to finish £46.8bn)"
+                "Limit, case A (£46.8bn)"
                 if case == "A"
-                else "Limit (cost to finish £61.7bn)"
+                else "Limit, case B (£61.7bn)"
             ),
         )
         for position, value in zip(positions, values):
@@ -379,7 +457,7 @@ def limits_vs_history_chart(cases, historical):
         historical_midpoints[:2],
         height=bar_height,
         color=RED,
-        label="Historical real increase",
+        label="Past real rise",
     )
     total_low, total_high = historical_values[2]
     total_error = (total_high - total_low) * 50
@@ -393,7 +471,7 @@ def limits_vs_history_chart(cases, historical):
         label="_nolegend_",
     )
     for position, (low, high) in zip(historical_positions, historical_values):
-        label = f"{low:.0%}-{high:.0%}" if low != high else f"{low:.1%}"
+        label = f"{low:.0%}–{high:.0%}" if low != high else f"{low:.1%}"
         axis.text(
             high * 100 + 1,
             position,
@@ -404,10 +482,9 @@ def limits_vs_history_chart(cases, historical):
         )
 
     axis.set_yticks(y_positions)
-    axis.set_yticklabels(drivers)
+    axis.set_yticklabels(driver_names)
     axis.invert_yaxis()
-    axis.set_xlabel("Real cost increase (%)", fontsize=14, color=DARK)
-    axis.set_title("HS2 finish-cost increase thresholds", color=DARK)
+    axis.set_xlabel("Real rise (%)", fontsize=14, color=DARK)
     axis.tick_params(axis="both", labelsize=13, colors=DARK)
     axis.set_xlim(0, 115)
     axis.grid(axis="x", color="#D9DEE5", linewidth=0.8)
@@ -416,7 +493,7 @@ def limits_vs_history_chart(cases, historical):
     axis.legend(loc="upper right", frameon=False, fontsize=12)
     add_source_line(fig)
     fig.savefig(
-        os.path.join(EXTRA, "limits_vs_history.png"), dpi=200, facecolor="white"
+        os.path.join(CHARTS, "limits_vs_history.png"), dpi=200, facecolor="white"
     )
     plt.close(fig)
 
